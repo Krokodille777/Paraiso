@@ -3,6 +3,7 @@ from discord import app_commands
 from discord.ext import commands
 from cogs.inventory.catalog import available
 from game.player import Player
+from game.food import update_expired
 
 ITEM_CHOICES = [app_commands.Choice(name=i, value=i) for i in available]  # max 25
 
@@ -21,8 +22,10 @@ class PlayerInventory(commands.Cog):
         if player is None:
             await interaction.response.send_message("You don't have a profile yet. Use /newuser to create one.", ephemeral=True)
             return
-        if not await self.has_profile(interaction.user.id):
-            await interaction.response.send_message("You don't have a profile yet. Use /newuser to create one.", ephemeral=True)
+        spoiled =  update_expired(player)
+        if spoiled:
+            await player.save(self.bot.db)
+            await interaction.response.send_message("\n".join(spoiled), ephemeral=True)
             return
 
         async with self.bot.db.execute(
@@ -34,7 +37,7 @@ class PlayerInventory(commands.Cog):
             await interaction.response.send_message("Your inventory is empty.", ephemeral=True)
             return
 
-        lines = "\n".join(f"{r['item']} x{r['amount']}" for r in rows)
+        lines = "\n".join(f"{item} x{amount}" for item, amount in sorted(player.inventory.items()))
         embed = discord.Embed(title="Your Inventory", description=lines, color=discord.Color.green())
         await interaction.response.send_message(embed=embed, ephemeral=True)
 

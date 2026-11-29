@@ -103,9 +103,9 @@ class Player:
     def set_happiness(self, happiness):
         self.happiness = happiness
     def get_work_state(self):
-        return self.default_work_state
+        return self.work_state
     def set_work_state(self, state):
-        self.default_work_state = state
+        self.work_state = state
     def get_last_work_time(self):
         return self.last_work_time
     def set_last_work_time(self, timestamp):

@@ -4,6 +4,7 @@ from discord import app_commands
 from game.player import Player
 from cogs.inventory.catalog import available
 from cogs.money.balance import balance_embed
+from game.food import update_expired
 import time
 
 
@@ -42,9 +43,9 @@ class Trade(commands.Cog):
         await interaction.response.send_message(f"Bought {quantity} {item_name}(s) for ${total_cost}")
 
         if item_name in ["house", "car", "suitcase"]:
-            player.set_happiness(min(100, player.get_happiness() + item["happiness"]))
+            player.set_happiness(min(100, player.get_happiness() + item.get("happiness", 0)))
             await player.save(self.bot.db)
-            await interaction.followup.send(f"Your happiness increased by {item['happiness']} points. Current happiness: {player.get_happiness()}")
+            await interaction.followup.send(f"Your happiness increased by {item.get('happiness', 0)} points. Current happiness: {player.get_happiness()}")
 
         if item["type"] in ["food", "drink"]:
             player.bought_at.setdefault(item_name, []).extend([time.time()] * quantity)
@@ -60,6 +61,11 @@ class Trade(commands.Cog):
         player = await Player.load(self.bot.db, interaction.user.id)
         if player is None:
             await interaction.response.send_message("You don't have a profile yet. Use /newuser to create one.", ephemeral=True)
+            return
+        spoiled = update_expired(player)
+        if spoiled:
+            await player.save(self.bot.db)
+            await interaction.response.send_message("\n".join(spoiled), ephemeral=True)
             return
         is_expired = item_name.startswith("expired")
         item = available.get(item_name.removeprefix("expired "))
