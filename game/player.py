@@ -1,5 +1,7 @@
+from cogs.inventory.catalog import available
 import enum
 import json
+import time
 
 class WorkState(enum.Enum):
     DONE = 1
@@ -10,14 +12,14 @@ class WorkState(enum.Enum):
 # Written once here and used by create/save, so the field list isn't copied three times.
 STAT_COLUMNS = [
     "money", "health", "energy", "happiness", "work_state", "last_work_time",
-    "bought_at", "hunger", "perception", "endurance", "intelligence", "dexterity", "luck",
+    "bought_at", "mining_cooldown", "hunger", "perception", "endurance", "intelligence", "dexterity", "luck",
 ]
 
 
 class Player:
     # TODO: replace the default values with the starting values from Py-City Remake
     def __init__(self, user_id, username, money=100, health=100, energy=100, happiness=50,
-                 work_state=WorkState.READY, last_work_time=0, bought_at=0, hunger=0,
+                 work_state=WorkState.READY, last_work_time=0, mining_cooldown=0, bought_at=0, hunger=0,
                  perception=0, endurance=0, intelligence=0, dexterity=0, luck=0, inventory=None):
         self.user_id = user_id
         self.username = username
@@ -31,6 +33,7 @@ class Player:
             self.bought_at = json.loads(bought_at)
         else:
             self.bought_at = bought_at or {}
+        self.mining_cooldown = mining_cooldown
         self.hunger = hunger
         self.perception = perception
         self.endurance = endurance
@@ -49,6 +52,11 @@ class Player:
                 value = json.dumps(value)
             values.append(value)
         return values
+    
+    def add_item(self, item: str, amount: int = 1):
+        self.inventory[item] = self.inventory.get(item, 0) + amount
+        if "shelf_life" in available.get(item, {}):
+            self.bought_at.setdefault(item, []).extend([time.time()] * amount)
 
     @classmethod
     async def load(cls, db, user_id: int) -> "Player | None":
@@ -110,6 +118,10 @@ class Player:
         return self.last_work_time
     def set_last_work_time(self, timestamp):
         self.last_work_time = timestamp
+    def get_mining_cooldown(self):
+        return self.mining_cooldown
+    def set_mining_cooldown(self, cooldown):
+        self.mining_cooldown = cooldown
     def get_hunger(self):
         return self.hunger
     def set_hunger(self, hunger):

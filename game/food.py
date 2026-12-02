@@ -14,7 +14,7 @@ def update_expired(player):
                 player.inventory[item_name] -= expired_count
                 if player.inventory[item_name] <= 0:
                     del player.inventory[item_name]
-                expired_key = f"expired {item_name}"
+                expired_key = f"expired_{item_name}"
                 player.inventory[expired_key] = player.inventory.get(expired_key, 0) + expired_count
                 messages.append(f"{expired_count} {item_name}(s) went bad!")
             if fresh:

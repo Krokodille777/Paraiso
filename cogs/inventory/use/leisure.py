@@ -34,7 +34,7 @@ class Read(commands.Cog):
         player.set_happiness(min(100, player.get_happiness() + item.get("happiness", 0)))
         if "intelligence" in item:
             gains.append(f"Intelligence: +{item['intelligence']}")
-            player.set_intelligence(min(100, player.get_intelligence() + item["intelligence"]))
+            player.set_intelligence(min(10, player.get_intelligence() + item["intelligence"]))
             gains.append(f"Intelligence: +{item['intelligence']}")
         await interaction.response.send_message(f"You read {item_name}. You gained:\n" + "\n".join(gains))
         await player.save(self.bot.db)
@@ -72,10 +72,10 @@ class Watch(commands.Cog):
             gains = [f"Happiness: +{item.get('happiness', 0)}"]
             player.set_happiness(min(100, player.get_happiness() + item.get("happiness", 0)))
             if "intelligence" in item:
-                player.set_intelligence(min(100, player.get_intelligence() + item["intelligence"]))
+                player.set_intelligence(min(10, player.get_intelligence() + item["intelligence"]))
                 gains.append(f"Intelligence: +{item['intelligence']}")
             if "perception" in item:
-                player.set_perception(min(100, player.get_perception() + item["perception"]))
+                player.set_perception(min(10, player.get_perception() + item["perception"]))
                 gains.append(f"Perception: +{item['perception']}")
             await interaction.response.send_message(f"You watch {item_name}. You gained:\n" + "\n".join(gains))
             await player.save(self.bot.db)

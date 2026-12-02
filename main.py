@@ -25,20 +25,21 @@ class Monica(commands.Bot):
         await self.db.execute("""
     CREATE TABLE IF NOT EXISTS users (
         user_id         INTEGER PRIMARY KEY,
-        username        TEXT    NOT NULL UNIQUE,
-        money           INTEGER NOT NULL,   
-        health          INTEGER NOT NULL,
-        energy          INTEGER NOT NULL,
-        happiness       INTEGER NOT NULL,
-        work_state      INTEGER NOT NULL,
-        last_work_time  REAL NOT NULL,
-        bought_at       TEXT    NOT NULL,
-        hunger          INTEGER NOT NULL,
-        perception      REAL    NOT NULL,
-        endurance       REAL    NOT NULL,
-        intelligence    REAL    NOT NULL,
-        dexterity       REAL    NOT NULL,
-        luck            REAL    NOT NULL
+        username         TEXT    NOT NULL UNIQUE,
+        money            INTEGER NOT NULL,   
+        health           INTEGER NOT NULL,
+        energy           INTEGER NOT NULL,
+        happiness        INTEGER NOT NULL,
+        work_state       INTEGER NOT NULL,
+        last_work_time   REAL    NOT NULL,
+        bought_at        TEXT    NOT NULL,
+        mining_cooldown  REAL    NOT NULL,
+        hunger           INTEGER NOT NULL,
+        perception       REAL    NOT NULL,
+        endurance        REAL    NOT NULL,
+        intelligence     REAL    NOT NULL,
+        dexterity        REAL    NOT NULL,
+        luck             REAL    NOT NULL
     )
 """)
         await self.db.execute("""
@@ -64,6 +65,11 @@ class Monica(commands.Bot):
         await self.load_extension("cogs.money.trade")
         await self.load_extension("cogs.money.work")
         await self.load_extension("cogs.inventory.use.leisure")
+        await self.load_extension("cogs.inventory.use.open")
+        await self.load_extension("cogs.go.hunting")
+        await self.load_extension("cogs.go.fishing")
+        await self.load_extension("cogs.go.chopping")
+        await self.load_extension("cogs.go.mining")
         self.tree.copy_global_to(guild=DEV_GUILD)
         await self.tree.sync(guild=DEV_GUILD)
 
@@ -89,7 +95,7 @@ async def ping(ctx):
 @bot.tree.command(name="hello", description="Says hello!")
 async def hello(interaction: discord.Interaction):
     await interaction.response.send_message("Welcome to the game!! \n " 
-    "My name is Monica and for better or worse, \n I will be your guide through this journey. \n "
+    "My name is Penny and for better or worse, \n I will be your guide through this journey. \n "
     "Hope you enjoy the stay!" )
 
 bot.run(DISCORD_TOKEN)

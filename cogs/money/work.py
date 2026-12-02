@@ -116,7 +116,7 @@ class Work(commands.Cog):
 
         shown = player.get_energy()
         player.set_energy(100)
-        player.set_dexterity(min(100, player.get_dexterity() + 50))
+        player.set_dexterity(min(10, player.get_dexterity() + 50))
         await player.save(self.bot.db)
 
         # Sleep animation: edit the same message instead of sending 20 new ones
