@@ -38,7 +38,7 @@ class Mining(commands. Cog):
         if player is None:
             await interaction.response.send_message("You don't have a profile yet. Use /newuser to create one.", ephemeral=True)
             return
-        remaining = player.get_mining_cooldown()
+        remaining = player.get_mining_cooldown() - time.time()
         if remaining > 0:
             await interaction.response.send_message(f"You are still on cooldown. You can mine again in {remaining} seconds.", ephemeral=True)
             return

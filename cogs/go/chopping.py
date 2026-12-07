@@ -10,17 +10,19 @@ class Chopping(commands.Cog):
         self.bot = bot
 
     @app_commands.command(name = "chop", description = "Chop down a tree to collect wood.")
-    @app_commands.choices(tool=[app_commands.Choice(name = "Axe", value = "axe"),
-                                app_commands.Choice(name = "Chainsaw", value = "chainsaw")])
+    @app_commands.choices(tool=[app_commands.Choice(name = "axe", value = "axe"),
+                                app_commands.Choice(name = "chainsaw", value = "chainsaw")])
     async def chop(self, interaction: discord.Interaction, tool: app_commands.Choice[str]):
+        tool = tool.value
         TOOLS = ["axe", "chainsaw"]
-        if tool not in TOOLS:
-            await interaction.response.send_message(f"Invalid tool '{tool}'. You can only use an axe or a chainsaw.", ephemeral=True)
-            return
         player = await Player.load(self.bot.db, interaction.user.id)
         if player is None:
             await interaction.response.send_message("You don't have a profile yet. Use /newuser to create one.", ephemeral=True)
             return
+        if tool not in TOOLS:
+            await interaction.response.send_message(f"Invalid tool '{tool}'. You can only use an axe or a chainsaw.", ephemeral=True)
+            return
+        
         axe_wood = random.randint(1, 3)
         chainsaw_wood = random.randint(3, 5)
         if player.inventory.get("axe", 0) <= 0 and player.inventory.get("chainsaw", 0) <= 0:

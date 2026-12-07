@@ -70,6 +70,7 @@ class Monica(commands.Bot):
         await self.load_extension("cogs.go.fishing")
         await self.load_extension("cogs.go.chopping")
         await self.load_extension("cogs.go.mining")
+        await self.load_extension("cogs.money.gamble")
         self.tree.copy_global_to(guild=DEV_GUILD)
         await self.tree.sync(guild=DEV_GUILD)
 

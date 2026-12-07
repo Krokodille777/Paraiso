@@ -15,7 +15,7 @@ from game.player import Player
 BOX_OPENERS = {
     "gift_box": open_gift_box,
     "lucky_box": open_lucky_box,
-    "treasure_chest": Fishing.treasure_chest,
+    "treasure_chest": Fishing.open_treasure_chest,
 }
 
 

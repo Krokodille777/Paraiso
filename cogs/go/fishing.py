@@ -15,7 +15,7 @@ class Fishing(commands.Cog):
         self.bot = bot
 
     def use_bait(self, player: Player, bait: str):
-        for bait_name in ["bait", "worm"]:
+        for bait_name in ["bait", "worm", "cheese_bait"]:
             if player.inventory.get(bait_name, 0) > 0:
                 player.inventory[bait_name] -= 1
                 if player.inventory[bait_name] <= 0:
@@ -41,7 +41,7 @@ class Fishing(commands.Cog):
             return
 
         await interaction.response.send_message("You cast your line into the water...")
-        big_chance = 0.7 if bait_name == "bait" else 0.3
+        big_chance = 0.7 if bait_name == "bait" else 0.5 if bait_name == "cheese_bait" else 0.3
         if random.random()  < 0.02:
             catch = "treasure_chest"
         elif random.random() < big_chance:
@@ -58,13 +58,15 @@ class Fishing(commands.Cog):
         player.bought_at.setdefault(catch, []).append(time.time())
         await player.save(self.bot.db)
 
+    @staticmethod
+    def open_treasure_chest(player):
         player.inventory["treasure_chest"] -= 1
         if player.inventory["treasure_chest"] <= 0:
             del player.inventory["treasure_chest"]
-
+    
 
         contents = random.choices(
-            population = ["money", "item", "nothing"],
+            population = ["money", "treasure_chest", "nothing"],
             weights = [0.5, 0.4, 0.1], #Adjust probabilities as needed
             k = 1
         )[0]
@@ -73,13 +75,13 @@ class Fishing(commands.Cog):
             money_amount = random.randint(100, 1000)
             player.set_money(player.get_money() + money_amount)
             return f"You opened a treasure chest and found {money_amount} coins!"
-        elif contents == "item":
+        elif contents == "treasure_chest":
             item = random.choice(list(available.keys()))
             player.inventory[item] = player.inventory.get(item, 0) + 1
             return f"You opened a treasure chest and found a {item}!"
         else:
             return "You opened a treasure chest but found nothing."
-       
+        
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(Fishing(bot))
