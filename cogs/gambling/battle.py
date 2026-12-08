@@ -15,6 +15,8 @@
 # Game logic only, no Discord here. gamble.py shows it with buttons.
 
 import random
+from game.player import Player
+from game.achievements import record
 
 START_HEALTH = 20
 START_ENERGY = 10
@@ -32,6 +34,7 @@ ATTACKS = {
 
 def affordable_moves(energy: int) -> list[str]:
     return [name for name, move in ATTACKS.items() if move["energy_cost"] <= energy]
+
 
 
 class Battle:
@@ -105,12 +108,13 @@ class Battle:
     def final_status(self) -> str:
         return f"Final: You {max(0, self.player_health)} HP | Computer {max(0, self.computer_health)} HP"
 
-    def payout(self) -> tuple[int, str]:
+    def payout(self, player: Player) -> tuple[int, str]:
         """Money to give the player at the end. The bid was already taken when the battle started."""
         if self.player_health <= 0 and self.computer_health <= 0:
             return self.bid, f"Double knockout! It's a draw. You get your ${self.bid} back."
         if self.computer_health <= 0:
             winnings = self.bid * 2
+            record(player, "battles_won")   # ⚔️ Brawler
             return winnings, f"You won the battle and ${winnings}!"
         return 0, f"You lost the battle and your ${self.bid} bid."
 

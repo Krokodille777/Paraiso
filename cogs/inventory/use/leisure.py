@@ -2,7 +2,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from cogs.inventory.catalog import available
+from game.achievements import record
 from game.player import Player
+from cogs.announce import announce_achievements
 
 class Read(commands.Cog):
     def __init__(self, bot:commands.Bot):
@@ -29,6 +31,8 @@ class Read(commands.Cog):
         if player.inventory[item_name] <= 0:
             del player.inventory[item_name]
 
+        if item_name == "manga":
+            record(player, "manga_read")            # 🏁 Black-and-White Adventures
 
         gains = [f"Happiness: +{item.get('happiness', 0)}"]
         player.set_happiness(min(100, player.get_happiness() + item.get("happiness", 0)))
@@ -36,14 +40,14 @@ class Read(commands.Cog):
             gains.append(f"Intelligence: +{item['intelligence']}")
             player.set_intelligence(min(10, player.get_intelligence() + item["intelligence"]))
             gains.append(f"Intelligence: +{item['intelligence']}")
-        await interaction.response.send_message(f"You read {item_name}. You gained:\n" + "\n".join(gains))
         await player.save(self.bot.db)
+        await interaction.response.send_message(f"You read {item_name}. You gained:\n" + "\n".join(gains))
+        await announce_achievements(interaction, player)
 
 
 class Watch(commands.Cog):
     def __init__(self, bot:commands.Bot):
             self.bot = bot
-    
     @app_commands.command(name = "watch", description = "Watch a movie, or show, or anything that is watchable and gain its benefits.")
     async def watch(self, interaction: discord.Interaction, item_name: str):
             player = await Player.load(self.bot.db, interaction.user.id)
@@ -68,7 +72,8 @@ class Watch(commands.Cog):
             if player.inventory[item_name] <= 0:
                 del player.inventory[item_name]
     
-    
+            if item_name == "anime":
+                record(player, "anime_watched")     # 🏯 Cuteness Overdose
             gains = [f"Happiness: +{item.get('happiness', 0)}"]
             player.set_happiness(min(100, player.get_happiness() + item.get("happiness", 0)))
             if "intelligence" in item:
@@ -77,14 +82,14 @@ class Watch(commands.Cog):
             if "perception" in item:
                 player.set_perception(min(10, player.get_perception() + item["perception"]))
                 gains.append(f"Perception: +{item['perception']}")
-            await interaction.response.send_message(f"You watch {item_name}. You gained:\n" + "\n".join(gains))
             await player.save(self.bot.db)
+            await interaction.response.send_message(f"You watch {item_name}. You gained:\n" + "\n".join(gains))
+            await announce_achievements(interaction, player)
 
 
 class Play (commands.Cog):
     def __init__(self, bot:commands.Bot):
             self.bot = bot
-    
     @app_commands.command(name = "play", description = "Play a game, or anything that is playable and gain its benefits.")
     async def play(self, interaction: discord.Interaction, item_name: str):
             player = await Player.load(self.bot.db, interaction.user.id)
@@ -108,8 +113,9 @@ class Play (commands.Cog):
             player.inventory[item_name] -= 1
             if player.inventory[item_name] <= 0:
                 del player.inventory[item_name]
-    
-    
+
+            if item_name == "chess":
+                record(player, "chess_games_played")   # ♟️ Checkmate
             gains = [f"Happiness: +{item.get('happiness', 0)}"]
             player.set_happiness(min(100, player.get_happiness() + item.get("happiness", 0)))
             if "dexterity" in item:
@@ -118,8 +124,12 @@ class Play (commands.Cog):
             if "luck" in item:
                 player.set_luck(min(100, player.get_luck() + item["luck"]))
                 gains.append(f"Luck: +{item['luck']}")
-            await interaction.response.send_message(f"You play {item_name}. You gained:\n" + "\n".join(gains))
+            if "intelligence" in item:
+                player.set_intelligence(min(10, player.get_intelligence() + item["intelligence"]))
+                gains.append(f"Intelligence: +{item['intelligence']}")
             await player.save(self.bot.db)
+            await interaction.response.send_message(f"You play {item_name}. You gained:\n" + "\n".join(gains))
+            await announce_achievements(interaction, player)
 
 
 async def setup(bot: commands.Bot):

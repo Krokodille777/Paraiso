@@ -3,7 +3,8 @@ from discord import app_commands
 from discord.ext import commands
 from cogs.inventory.catalog import available
 from game.player import Player
-from game.food import update_expired
+from game.achievements import record
+from cogs.announce import announce_achievements
 import random
 import time
 
@@ -11,6 +12,7 @@ COMMON_ORES = {"stone", "sand", "coal", "clay", "salt", "oil", "gas",  "gravel",
 UNCOMMON_ORES = ["iron", "copper", "tin", "aluminium", "nickel", "lead", "zinc", "magnesium", "manganese", "chromium", "lithium"]
 RARE_ORES = ["marble", "silver", "gold", "platinum", "titanium", "uranium", "mercury", "magnetite", "tungsten", "sulfur","quartz", "amethyst"]
 SUPERRARE_ORES = ["diamond", 'emerald', "beryl", "ruby", "sapphire", "topaz", "aquamarine", "pearl", "jade", "opal", "zircon", "plutonium"]
+GEMS = ["diamond", 'emerald', "beryl", "ruby", "sapphire", "topaz", "aquamarine", "pearl", "jade", "opal", "zircon", "quartz", "amethyst"]
 
 
 MINING_COOLDOWN = 300  # 5 minutes in seconds
@@ -57,18 +59,26 @@ class Mining(commands. Cog):
             if roll < 0.5:  # Common ores
                 ore = random.choice(list(COMMON_ORES))
                 player.inventory[ore] = player.inventory.get(ore, 0) + 1
+                record(player, "ore_mined")        # ⛏️ Deep Miner
                 await interaction.followup.send(f"You found a {ore} while mining!") 
             elif roll < 0.7:  # Uncommon ores
                 ore = random.choice(list(UNCOMMON_ORES))
                 player.inventory[ore] = player.inventory.get(ore, 0) + 1
+                record(player, "ore_mined")
                 await interaction.followup.send(f"You found a {ore} while mining!")
             elif roll < 0.85:  # Rare ores
                 ore = random.choice(list(RARE_ORES))
                 player.inventory[ore] = player.inventory.get(ore, 0) + 1
+                if ore in GEMS:
+                    record(player, "gems_mined")   # 💎 Gem Rush
+                record(player, "ore_mined")
                 await interaction.followup.send(f"You found a {ore} while mining!")
             elif roll < 0.95:  # Super rare ores
                 ore = random.choice(list(SUPERRARE_ORES))
                 player.inventory[ore] = player.inventory.get(ore, 0) + 1
+                if ore in GEMS:
+                    record(player, "gems_mined")
+                record(player, "ore_mined")
                 await interaction.followup.send(f"You found a {ore} while mining!")
             else:  # Random item or food
                item = random.choice(list(available.keys()))
@@ -82,11 +92,12 @@ class Mining(commands. Cog):
                    if "shelf_life" in details:
                        player.bought_at.setdefault(item, []).append(time.time())
                    found = f"a {item}"
-
+                   await interaction.followup.send(f"You found {found} while mining!")
         player.set_mining_cooldown(time.time() + MINING_COOLDOWN)  # Set a 5-minute cooldown after mining
         player.set_energy(max(0, player.get_energy() - 10))
         player.set_hunger(min(100, player.get_hunger() + 5))
         await player.save(self.bot.db)
+        await announce_achievements(interaction, player)
 
 
 async def setup(bot: commands.Bot):

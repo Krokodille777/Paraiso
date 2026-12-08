@@ -2,7 +2,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from game.player import Player
-
+from game.achievements import record
+from cogs.announce import announce_achievements
 
 class Trash(commands.Cog):
     def __init__(self, bot: commands.Bot):
@@ -27,8 +28,16 @@ class Trash(commands.Cog):
         player.inventory[item_name] -= quantity
         if player.inventory[item_name] <= 0:
             del player.inventory[item_name]
+        # Forget the purchase times of trashed food, or it "comes back" later as spoiled
+        if item_name in player.bought_at:
+            del player.bought_at[item_name][:quantity]
+            if not player.bought_at[item_name]:
+                del player.bought_at[item_name]
+        record(player, "items_trashed", quantity)   # 🗑️ Trash Collector
+
         await player.save(self.bot.db)
         await interaction.response.send_message(f"Trashed {quantity} {item_name}(s) from your inventory.", ephemeral=True)
+        await announce_achievements(interaction, player)
 
 
 

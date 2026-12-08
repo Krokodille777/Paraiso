@@ -3,17 +3,19 @@ from discord import app_commands
 from discord.ext import commands
 from cogs.inventory.catalog import available
 from game.player import Player
+from game.achievements import record
+from cogs.announce import announce_achievements
 import random
-import time
 
 BIG_FISH = ["shark", "whale", "shrimp", "dolphin", "pike", "marlin", "treasure_chest", "salmon", "mackerel", "octopus", "tuna", "sardine", "anchovy", "herring", "cod", "catfish", "bass", "carp", "trout", "perch", "squid", "crab", "jellyfish", "fugu", "boot"]
 SMALL_FISH = ["tuna", "treasure_chest", "sardine", "anchovy", "herring", "cod", "catfish", "bass", "carp", "trout", "perch", "squid", "crab", "jellyfish", "fugu", "boot"]
-
+# BIG_FISH also contains the small ones, so "big" means: only in BIG_FISH (shark, whale, marlin...)
+ONLY_BIG_FISH = [fish for fish in BIG_FISH if fish not in SMALL_FISH]
+NOT_FISH = ["boot", "treasure_chest"]
 
 class Fishing(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-
     def use_bait(self, player: Player, bait: str):
         for bait_name in ["bait", "worm", "cheese_bait"]:
             if player.inventory.get(bait_name, 0) > 0:
@@ -48,15 +50,21 @@ class Fishing(commands.Cog):
             catch = random.choice(BIG_FISH)
         else:
             catch = random.choice(SMALL_FISH)
-        player.inventory[catch] = player.inventory.get(catch, 0) + 1
-
-        await interaction.followup.send(f"You caught a {catch} using {bait_name}!")
+        player.add_item(catch)        # adds it and records the catch time if the fish can spoil
+        if catch == "boot":
+            record(player, "boots_caught")         # 👢 Leather Luck
+        elif catch not in NOT_FISH:
+            record(player, "fish_caught")          # 🐟 Fishy Business
+            if catch in ONLY_BIG_FISH:
+                record(player, "big_fish_caught")  # 🦈 The Big Catch
 
         player.set_happiness(min(100, player.get_happiness() + 5))
         player.set_hunger(min(100, player.get_hunger() + 10))
         player.set_luck(min(10, player.get_luck() + 0.5))
-        player.bought_at.setdefault(catch, []).append(time.time())
         await player.save(self.bot.db)
+
+        await interaction.followup.send(f"You caught a {catch} using {bait_name}!")
+        await announce_achievements(interaction, player)
 
     @staticmethod
     def open_treasure_chest(player):
@@ -73,7 +81,7 @@ class Fishing(commands.Cog):
 
         if contents == "money":
             money_amount = random.randint(100, 1000)
-            player.set_money(player.get_money() + money_amount)
+            player.earn_money(money_amount)        # 💰 Golden Touch
             return f"You opened a treasure chest and found {money_amount} coins!"
         elif contents == "treasure_chest":
             item = random.choice(list(available.keys()))

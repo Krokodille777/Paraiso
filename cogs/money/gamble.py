@@ -8,6 +8,7 @@ from cogs.gambling.random_number import RandomNimber, MAX_TRIES
 from cogs.gambling.rps import RockPaperScissors
 from cogs.gambling.slotmachine import Slotmachine
 from cogs.money.balance import balance_embed
+from cogs.announce import announce_achievements
 
 class MoveButton(discord.ui.Button):
     def __init__(self, move: str):
@@ -59,10 +60,14 @@ class NumberView(discord.ui.View):
         player = await Player.load(db, self.owner_id)   # load again, like in BattleView
         embed = None
         if player is not None:
-            player.set_money(player.get_money() + self.game.payout())
+            winnings = self.game.payout()
+            if winnings:
+                player.earn_money(winnings)             # 💰 Golden Touch
             await player.save(db)
             embed = balance_embed(player)
         await interaction.response.edit_message(content=result, embed=embed, view=self)
+        if player is not None:
+            await announce_achievements(interaction, player)
 
     async def on_timeout(self):
         for child in self.children:
@@ -107,19 +112,23 @@ class BattleView(discord.ui.View):
         # The battle is over: pay out
         self.stop()
         self.disable_all()
-        winnings, final_message = self.battle.payout()
-
         # Load the player again: the battle took a while, and their money may have changed
         db = interaction.client.db
         player = await Player.load(db, self.owner_id)
-        embed = None
-        if player is not None:
-            player.set_money(player.get_money() + winnings)
-            await player.save(db)
-            embed = balance_embed(player)
+        if player is None:      # the profile was deleted during the battle
+            await interaction.response.edit_message(
+                content=f"{result}\n\n{self.battle.final_status()}", view=self)
+            return
+
+        winnings, final_message = self.battle.payout(player)   # also records ⚔️ battles_won
+        if winnings:
+            player.earn_money(winnings)                         # 💰 Golden Touch
+        await player.save(db)
 
         await interaction.response.edit_message(
-            content=f"{result}\n\n{self.battle.final_status()}\n{final_message}", embed=embed, view=self)
+            content=f"{result}\n\n{self.battle.final_status()}\n{final_message}",
+            embed=balance_embed(player), view=self)
+        await announce_achievements(interaction, player)
 
     async def on_timeout(self):
         self.disable_all()
@@ -149,7 +158,7 @@ class Gamble(commands.GroupCog, group_name="gamble"):
         player.inventory["gambling_token"] -= 1
         if player.inventory["gambling_token"] <= 0:
             del player.inventory["gambling_token"]
-        player.set_money(player.get_money() - bid)
+        player.spend_money(bid)                         # 💸 Big Spender: every bid of every game
         await player.save(self.bot.db)
         return player
 
@@ -164,9 +173,12 @@ class Gamble(commands.GroupCog, group_name="gamble"):
         if player is None:
             return
         game = Coinflip(bid, side.value)
-        player.set_money(player.get_money() + game.get_winnings())
+        winnings = game.get_winnings()
+        if winnings:
+            player.earn_money(winnings)
         await player.save(self.bot.db)
         await interaction.response.send_message(game.play_round(), embed=balance_embed(player), ephemeral=True)
+        await announce_achievements(interaction, player)
 
 
 
@@ -204,9 +216,11 @@ class Gamble(commands.GroupCog, group_name="gamble"):
             return
         game = RockPaperScissors(bid, player_choice.value, "")
         winnings = game.rock_play_scissors()
-        player.set_money(player.get_money() + winnings)
+        if winnings:
+            player.earn_money(winnings)
         await player.save(self.bot.db)
         await interaction.response.send_message("\n".join(game.lines), embed=balance_embed(player), ephemeral=True)
+        await announce_achievements(interaction, player)
 
 
 
@@ -216,10 +230,12 @@ class Gamble(commands.GroupCog, group_name="gamble"):
         if player is None:
             return
         game = Slotmachine(bid)
-        winnings = game.pull_lever()
-        player.set_money(player.get_money() + winnings)
+        winnings = game.pull_lever(player)              # a jackpot also records 🎰
+        if winnings:
+            player.earn_money(winnings)
         await player.save(self.bot.db)
         await interaction.response.send_message("\n".join(game.lines), embed=balance_embed(player), ephemeral=True)
+        await announce_achievements(interaction, player)
 async def setup(bot: commands.Bot):
     await bot.add_cog(Gamble(bot))
 

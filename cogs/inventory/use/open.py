@@ -7,6 +7,7 @@ from cogs.inventory.use.giftbox import open_gift_box
 from cogs.inventory.use.lucky_box import open_lucky_box
 from cogs.go.fishing import Fishing
 from cogs.money.balance import balance_embed
+from cogs.announce import announce_achievements
 from game.player import Player
 
 # There are three types of boxes: lucky box, gift box and treasure chest.
@@ -55,6 +56,7 @@ class OpenModal(discord.ui.Modal, title="Which box would you like to open?"):
         message = opener(player)
         await player.save(db)
         await interaction.response.send_message(message, embed=balance_embed(player), ephemeral=True)
+        await announce_achievements(interaction, player)
 
 
 class Open(commands.Cog):

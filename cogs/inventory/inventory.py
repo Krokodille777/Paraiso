@@ -4,6 +4,7 @@ from discord.ext import commands
 from cogs.inventory.catalog import available
 from game.player import Player
 from game.food import update_expired
+from cogs.announce import announce_achievements
 
 ITEM_CHOICES = [app_commands.Choice(name=i, value=i) for i in available]  # max 25
 
@@ -26,6 +27,7 @@ class PlayerInventory(commands.Cog):
         if spoiled:
             await player.save(self.bot.db)
             await interaction.response.send_message("\n".join(spoiled), ephemeral=True)
+            await announce_achievements(interaction, player)
             return
 
         async with self.bot.db.execute(

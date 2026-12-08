@@ -1,6 +1,8 @@
 import random
+from game.player import Player
+from game.achievements import record
 
-
+ # Create a Player instance to access achievements and money
 class Slotmachine:
     def __init__(self, bid: int):
         self.bid = bid
@@ -9,7 +11,7 @@ class Slotmachine:
         self.result = []
 
 
-    def pull_lever(self):
+    def pull_lever(self,player: Player):
         reel1 = random.choice(self.reels)
         reel2 = random.choice(self.reels)
         reel3 = random.choice(self.reels)
@@ -19,6 +21,7 @@ class Slotmachine:
         if reel1 == reel2 == reel3:
             winnings = self.bid * 10
             self.lines.append(f"Jackpot! You won ${winnings}.")
+            record(player, "gambling_wins_in_a_row")   # 🎰 777 Percent of Happiness
             return winnings
         elif reel1 == reel2 or reel2 == reel3 or reel1 == reel3:
             winnings = self.bid * 2

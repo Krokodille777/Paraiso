@@ -52,12 +52,12 @@ def get_nothing(player: Player):
 
 def get_luckybox_price(player: Player): #player receives money that equals the cost of the lucky box
     price = available.get("lucky_box", {}).get("price", 0)
-    player.set_money(player.get_money() + price)
+    player.earn_money(price)                        # 💰 Golden Touch
     return f"You got your money back! ${price} was added to your balance."
 
 def doubling_crystal(player: Player):
     current_balance = player.get_money()
-    player.set_money(current_balance * 2)
+    player.earn_money(current_balance)              # doubling = earning your balance once more
     message = f"Your balance has been doubled! You now have {player.get_money()} coins."
     player.set_happiness(min(100, player.get_happiness() + 15))
     player.set_luck(min(10, player.get_luck() + 1.5))

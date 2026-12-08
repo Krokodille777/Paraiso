@@ -1,4 +1,5 @@
 from cogs.inventory.catalog import available
+from game.achievements import record
 import enum
 import json
 import time
@@ -11,7 +12,7 @@ class WorkState(enum.Enum):
 # Columns of the users table (besides user_id and username).
 # Written once here and used by create/save, so the field list isn't copied three times.
 STAT_COLUMNS = [
-    "money", "health", "energy", "happiness", "work_state", "last_work_time",
+    "money", "health", "energy", "happiness", "work_state", "last_work_time", "statistics", "achievements",
     "bought_at", "mining_cooldown", "hunger", "perception", "endurance", "intelligence", "dexterity", "luck",
 ]
 
@@ -19,7 +20,7 @@ STAT_COLUMNS = [
 class Player:
     # TODO: replace the default values with the starting values from Py-City Remake
     def __init__(self, user_id, username, money=100, health=100, energy=100, happiness=50,
-                 work_state=WorkState.READY, last_work_time=0, mining_cooldown=0, bought_at=0, hunger=0,
+                 work_state=WorkState.READY, last_work_time=0, statistics=None, achievements=None, mining_cooldown=0, bought_at=0, hunger=0,
                  perception=0, endurance=0, intelligence=0, dexterity=0, luck=0, inventory=None):
         self.user_id = user_id
         self.username = username
@@ -29,6 +30,11 @@ class Player:
         self.happiness = happiness
         self.work_state = WorkState(work_state)   # accepts both WorkState and a number from the DB
         self.last_work_time = last_work_time
+        # From the DB these come as JSON text; a new player gets fresh empty dicts.
+        # (Never use {} as a default parameter: Python would share that one dict between all players.)
+        self.statistics = json.loads(statistics) if isinstance(statistics, str) else (statistics or {})      # {"money_spent": 4200, ...}
+        self.achievements = json.loads(achievements) if isinstance(achievements, str) else (achievements or {})  # {"💸 Big Spender": unlock time}
+        self.just_unlocked = []   # not saved: messages for the current command to announce
         if isinstance(bought_at, str):
             self.bought_at = json.loads(bought_at)
         else:
@@ -57,6 +63,14 @@ class Player:
         self.inventory[item] = self.inventory.get(item, 0) + amount
         if "shelf_life" in available.get(item, {}):
             self.bought_at.setdefault(item, []).extend([time.time()] * amount)
+
+    def spend_money(self, amount):
+        self.money -= amount
+        record(self, "money_spent", amount)
+
+    def earn_money(self, amount):
+        self.money += amount
+        record(self, "money_received", amount)
 
     @classmethod
     async def load(cls, db, user_id: int) -> "Player | None":
@@ -118,10 +132,23 @@ class Player:
         return self.last_work_time
     def set_last_work_time(self, timestamp):
         self.last_work_time = timestamp
+
+    def get_achievements(self):
+        return self.achievements
+    def set_achievements(self, achievements):
+        self.achievements = achievements
     def get_mining_cooldown(self):
         return self.mining_cooldown
     def set_mining_cooldown(self, cooldown):
         self.mining_cooldown = cooldown
+    def get_statistics(self):
+        return self.statistics
+    def set_statistics(self, statistics):
+        self.statistics = statistics
+    def get_just_unlocked(self):
+        return self.just_unlocked
+    def set_just_unlocked(self, just_unlocked):
+        self.just_unlocked = just_unlocked
     def get_hunger(self):
         return self.hunger
     def set_hunger(self, hunger):

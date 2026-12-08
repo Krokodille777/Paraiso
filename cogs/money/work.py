@@ -5,8 +5,9 @@ import time
 import discord
 from discord import app_commands
 from discord.ext import commands
-
+from game.achievements import record
 from cogs.money.balance import balance_embed
+from cogs.announce import announce_achievements
 from game.player import Player, WorkState
 
 COOLDOWN_SECONDS = 10
@@ -42,7 +43,7 @@ def salary(player: Player) -> tuple[int, str]:
         earned *= 1.5
     earned = int(earned)
 
-    player.set_money(player.get_money() + earned)
+    player.earn_money(earned)                  # 💰 Golden Touch
     if earned >= 300:
         player.set_happiness(min(100, player.get_happiness() + 10))
         return earned, "You earned a high salary, so your happiness has increased by 10 points."
@@ -91,6 +92,7 @@ class Work(commands.Cog):
         exhaustion_message = exhaustion(player)
         player.set_hunger(min(100, player.get_hunger() + 20))
         earned, salary_message = salary(player)
+        record(player, "work_shifts_completed")   # 🔨 Patience and Labor
         player.set_work_state(WorkState.DONE)
         player.last_work_time = time.time()
         await player.save(self.bot.db)
@@ -101,6 +103,8 @@ class Work(commands.Cog):
         await interaction.followup.send(
             f"You earned ${earned} from working.\n{salary_message}\n{exhaustion_message}")
         await interaction.followup.send(embed=balance_embed(player))
+        await announce_achievements(interaction, player)
+
 
     @app_commands.command(name="sleep", description="Sleep to restore energy")
     async def sleep(self, interaction: discord.Interaction):

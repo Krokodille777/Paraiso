@@ -3,6 +3,8 @@ from discord.ext import commands
 from discord import app_commands
 import sqlite3
 from game.player import Player
+from game.achievements import record
+from cogs.announce import announce_achievements
 
 
 class SignupModal(discord.ui.Modal, title="Create your player profile"):
@@ -17,7 +19,9 @@ class SignupModal(discord.ui.Modal, title="Create your player profile"):
 
         db = interaction.client.db
         try:
-            await Player(interaction.user.id, name).create(db)
+            player = Player(interaction.user.id, name)   # a new player (load() would return None here)
+            record(player, "profile_created")
+            await player.create(db)                      # saves the player together with the achievement
         except sqlite3.IntegrityError:
             # Fires if this Discord user already has a profile, or the username is taken
             await interaction.response.send_message(
@@ -27,13 +31,14 @@ class SignupModal(discord.ui.Modal, title="Create your player profile"):
         embed = discord.Embed(title="Player Profile Created",
                               description=f"Welcome {name}!", color=discord.Color.green())
         await interaction.response.send_message(embed=embed)
+        await announce_achievements(interaction, player)
+
 
 
 
 class User(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-
 
     @app_commands.command(name = "newuser", description = "Creates your player profile for the game.")
     async def newuser(self,interaction: discord.Interaction):

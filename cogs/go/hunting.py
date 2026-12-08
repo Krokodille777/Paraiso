@@ -2,7 +2,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from cogs.inventory.catalog import available
+from game.achievements import record
 from game.player import Player
+from cogs.announce import announce_achievements
 import random
 
 ANIMALS = ["rabbit", "deer", "boar", "bear", "fox", "wolf", 
@@ -42,6 +44,7 @@ class Hunting(commands.Cog):
         success_chance = random_chance + luck_factor
         if success_chance > 0.5:
             player.inventory[animal_name] = player.inventory.get(animal_name, 0) + 1
+            record(player, "animals_hunted")   # 🎯 Bulls-eye (10) and 🏹 Passionate Hunter (50)
             await interaction.response.send_message(f"You successfully hunted a {animal_name}!")
             player.set_endurance(min(100, player.get_endurance() + 0.5))
             player.set_luck(min(10, player.get_luck() + 0.2))
@@ -52,6 +55,7 @@ class Hunting(commands.Cog):
             player.set_luck(max(0, player.get_luck() - 0.2))
 
         await player.save(self.bot.db)
+        await announce_achievements(interaction, player)
 
 
 async def setup(bot: commands.Bot):

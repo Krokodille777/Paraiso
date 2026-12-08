@@ -32,6 +32,8 @@ class Monica(commands.Bot):
         happiness        INTEGER NOT NULL,
         work_state       INTEGER NOT NULL,
         last_work_time   REAL    NOT NULL,
+        statistics       TEXT    NOT NULL,
+        achievements     TEXT    NOT NULL,
         bought_at        TEXT    NOT NULL,
         mining_cooldown  REAL    NOT NULL,
         hunger           INTEGER NOT NULL,

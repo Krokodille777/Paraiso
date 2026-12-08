@@ -4,7 +4,11 @@ from discord.ext import commands
 from game.player import Player
 from cogs.inventory.catalog import available
 from game.food import update_expired
+from game.achievements import record
+from cogs.announce import announce_achievements
 import time
+
+ALCOHOL_DRINKS = ["wine", "beer", "whisky", "vodka", "rum", "champagne", "sake"]
 
 class Eat(commands.Cog):
     def __init__(self, bot: commands.Bot):
@@ -19,6 +23,8 @@ class Eat(commands.Cog):
         spoiled =  update_expired(player)
         if spoiled:
             await player.save(self.bot.db)
+            await interaction.response.send_message("\n".join(spoiled), ephemeral=True)   # it returned without replying before
+            await announce_achievements(interaction, player)
             return
         quantity = 1
         is_expired = item_name.startswith("expired ")
@@ -49,7 +55,11 @@ class Eat(commands.Cog):
             player.set_energy(min(100, player.get_energy() + item["energy"]))
             player.set_hunger(max(0, player.get_hunger() + item["hunger"]))
             await interaction.response.send_message(f"You ate {quantity} {item_name}. Health increased by {item['health']}, energy increased by {item['energy']}, hunger decreased by {item['hunger']}.")
+
+        if item_name.removeprefix("expired ") in ALCOHOL_DRINKS:
+            record(player, "alcoholic_drinks_consumed")   # 🍻 Drunken Party
         await player.save(self.bot.db)
+        await announce_achievements(interaction, player)
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(Eat(bot))
