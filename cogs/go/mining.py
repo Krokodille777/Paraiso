@@ -8,9 +8,9 @@ from cogs.announce import announce_achievements
 import random
 import time
 
-COMMON_ORES = {"stone", "sand", "coal", "clay", "salt", "oil", "gas",  "gravel", "chalk", "granite"}
-UNCOMMON_ORES = ["iron", "copper", "tin", "aluminium", "nickel", "lead", "zinc", "magnesium", "manganese", "chromium", "lithium"]
-RARE_ORES = ["marble", "silver", "gold", "platinum", "titanium", "uranium", "mercury", "magnetite", "tungsten", "sulfur","quartz", "amethyst"]
+COMMON_ORES = {"stone", "sand", "coal", "clay", "salt", "oil", "gas",  "gravel", "chalk", "granite", "limestone", "basalt"}
+UNCOMMON_ORES = ["iron", "copper", "tin", "aluminium", "nickel", "lead", "zinc", "magnesium", "manganese", "chromium", "lithium", "cobalt"]
+RARE_ORES = ["marble", "silver", "gold", "platinum", "titanium", "uranium", "mercury", "magnetite", "tungsten", "sulfur","quartz", "amethyst", "obsidian"]
 SUPERRARE_ORES = ["diamond", 'emerald', "beryl", "ruby", "sapphire", "topaz", "aquamarine", "pearl", "jade", "opal", "zircon", "plutonium"]
 GEMS = ["diamond", 'emerald', "beryl", "ruby", "sapphire", "topaz", "aquamarine", "pearl", "jade", "opal", "zircon", "quartz", "amethyst"]
 

@@ -1,13 +1,18 @@
 from cogs.inventory.catalog import available
 from game.achievements import record
+from cogs.inventory.craft.recipes import dishes_available
 import time
 
+
+def shelf_life_of(item_name):
+     details = available.get(item_name) or dishes_available.get(item_name) or {}
+     return details.get("shelf_life")
 
 def update_expired(player):
         now = time.time()
         messages = []
         for item_name, times in list(player.bought_at.items()):
-            shelf_life = available.get(item_name, {}).get("shelf_life")
+            shelf_life = shelf_life_of(item_name)
             if shelf_life is None:          # this item can't spoil (e.g. a boot), so stop tracking it
                 del player.bought_at[item_name]
                 continue

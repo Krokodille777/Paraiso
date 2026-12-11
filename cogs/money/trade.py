@@ -90,9 +90,7 @@ class Trade(commands.Cog):
             del times[:quantity]
 
         player.earn_money(total_earnings)            # 💰 Golden Touch
-        player.inventory[item_name] -= quantity
-        if player.inventory[item_name] <= 0:
-            del player.inventory[item_name]
+        player.remove_item(item_name, quantity)
         await player.save(self.bot.db)
         await interaction.response.send_message(f"Sold {quantity} {item_name}(s) for ${total_earnings}.")
         await interaction.followup.send(embed=balance_embed(player))

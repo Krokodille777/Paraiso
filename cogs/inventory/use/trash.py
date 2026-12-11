@@ -25,14 +25,7 @@ class Trash(commands.Cog):
             await interaction.response.send_message(f"You don't have enough {item_name} to trash.", ephemeral=True)
             return
 
-        player.inventory[item_name] -= quantity
-        if player.inventory[item_name] <= 0:
-            del player.inventory[item_name]
-        # Forget the purchase times of trashed food, or it "comes back" later as spoiled
-        if item_name in player.bought_at:
-            del player.bought_at[item_name][:quantity]
-            if not player.bought_at[item_name]:
-                del player.bought_at[item_name]
+        player.remove_item(item_name, quantity)
         record(player, "items_trashed", quantity)   # 🗑️ Trash Collector
 
         await player.save(self.bot.db)

@@ -1,5 +1,6 @@
 from cogs.inventory.catalog import available
 from game.achievements import record
+from game.food import shelf_life_of
 import enum
 import json
 import time
@@ -13,14 +14,14 @@ class WorkState(enum.Enum):
 # Written once here and used by create/save, so the field list isn't copied three times.
 STAT_COLUMNS = [
     "money", "health", "energy", "happiness", "work_state", "last_work_time", "statistics", "achievements",
-    "bought_at", "mining_cooldown", "hunger", "perception", "endurance", "intelligence", "dexterity", "luck",
+    "bought_at", "cooked_at", "mining_cooldown", "hunger", "perception", "endurance", "intelligence", "dexterity", "luck",
 ]
 
 
 class Player:
     # TODO: replace the default values with the starting values from Py-City Remake
     def __init__(self, user_id, username, money=100, health=100, energy=100, happiness=50,
-                 work_state=WorkState.READY, last_work_time=0, statistics=None, achievements=None, mining_cooldown=0, bought_at=0, hunger=0,
+                 work_state=WorkState.READY, last_work_time=0, statistics=None, achievements=None, mining_cooldown=0, bought_at=0,  cooked_at=0, hunger=0,
                  perception=0, endurance=0, intelligence=0, dexterity=0, luck=0, inventory=None):
         self.user_id = user_id
         self.username = username
@@ -39,6 +40,10 @@ class Player:
             self.bought_at = json.loads(bought_at)
         else:
             self.bought_at = bought_at or {}
+        if isinstance(cooked_at, str):
+            self.cooked_at = json.loads(cooked_at)
+        else:
+            self.cooked_at = cooked_at or {}
         self.mining_cooldown = mining_cooldown
         self.hunger = hunger
         self.perception = perception
@@ -61,8 +66,17 @@ class Player:
     
     def add_item(self, item: str, amount: int = 1):
         self.inventory[item] = self.inventory.get(item, 0) + amount
-        if "shelf_life" in available.get(item, {}):
+        if shelf_life_of(item) is not None:
             self.bought_at.setdefault(item, []).extend([time.time()] * amount)
+
+    def remove_item(self, item: str, amount: int = 1):
+        self.inventory[item] -= amount
+        if self.inventory[item] <= 0:
+            del self.inventory[item]
+        if item in self.bought_at:              # forget the oldest purchase times
+            del self.bought_at[item][:amount]
+            if not self.bought_at[item]:
+                del self.bought_at[item]
 
     def spend_money(self, amount):
         self.money -= amount

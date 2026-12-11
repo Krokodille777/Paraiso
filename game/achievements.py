@@ -3,6 +3,8 @@ ACHIEVEMENTS = {
     "⭐ A New Legend" : {"desc": "Join the game once (create a profile).", "reward": 100, "goal": 1, "type": "one-time", "counter": "profile_created"},
     "💸 Big Spender" : {"desc": "Spend 10000 money in total.", "reward": 500,  "goal": 10000, "type": "one-time", "counter": "money_spent"},
     "🔨 Patience and Labor" : {"desc": "Finish 10 work shifts.", "reward": 300, "goal": 10, "type": "one-time", "counter": "work_shifts_completed"},
+    "🌙 Sweet Dreams" : {"desc": "Sleep 10 times in total.", "reward": 300, "goal": 10, "type": "one-time", "counter": "times_slept"},
+    "🛌 Sleepyhead" : {"desc": "Sleep 50 times in total.", "reward": 500, "goal": 50, "type": "one-time", "counter": "times_slept"},
     "🚗 Boys' Toys" : {"desc" : "Get a Car", "reward": 1000, "goal": 1, "type": "one-time", "counter": "car_owned"},
     "🏠 Home, sweet home" : {"desc" : "Get a House", "reward": 2000, "goal": 1, "type": "one-time", "counter": "house_owned"},
     "🪱 You're So Spoiled" : {"desc" : "Have food, drink or fish spoil 15 times.", "reward": 500, "goal": 15, "type": "one-time", "counter": "items_spoiled"},
@@ -25,6 +27,10 @@ ACHIEVEMENTS = {
     "🗑️ Trash Collector" : {"desc" : "Trash 50 items in total.", "reward": 500, "goal": 50, "type": "one-time", "counter": "items_trashed"},
     "⚔️ Brawler" : {"desc" : "Win 10 battles in total.", "reward": 500, "goal": 10, "type": "one-time", "counter": "battles_won"},
     "🎰 777 Percent of Happiness" : {"desc" : "Get 1 slot jackpot (3 in a row). (slot machine)", "reward": 1000, "goal": 1, "type": "one-time", "counter": "gambling_wins_in_a_row"},
+    "🐀 Get Ratatouilled" : {"desc" : "Cook 10 ratatouilles in total.", "reward": 500, "goal": 10, "type": "one-time", "counter": "ratatouilles_cooked"},
+    "🍜 Dinner's Served" : {"desc" : "Cook 20 meals in total.", "reward": 500, "goal": 20, "type": "one-time", "counter": "meals_cooked"},
+    "⚙️ Craftwork Symphony" : {"desc" : "Craft 20 items in total.", "reward": 500, "goal": 20, "type": "one-time", "counter": "items_crafted"},
+    
 }
 
 def record(player, counter: str, amount = 1):
