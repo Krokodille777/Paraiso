@@ -7,6 +7,7 @@ ACHIEVEMENTS = {
     "🛌 Sleepyhead" : {"desc": "Sleep 50 times in total.", "reward": 500, "goal": 50, "type": "one-time", "counter": "times_slept"},
     "🚗 Boys' Toys" : {"desc" : "Get a Car", "reward": 1000, "goal": 1, "type": "one-time", "counter": "car_owned"},
     "🏠 Home, sweet home" : {"desc" : "Get a House", "reward": 2000, "goal": 1, "type": "one-time", "counter": "house_owned"},
+    "🍗 Hunger Games" : {"desc": "Get your hunger to 100% (starving) 10 times in total.", "reward": 300, "goal": 10, "type": "one-time", "counter": "hunger_maxed"},
     "🪱 You're So Spoiled" : {"desc" : "Have food, drink or fish spoil 15 times.", "reward": 500, "goal": 15, "type": "one-time", "counter": "items_spoiled"},
     "🏯 Cuteness Overdose" : {"desc" : "Watch anime 10 times in total.", "reward": 300,  "goal": 10, "type": "one-time", "counter": "anime_watched"},
     "🏁 Black-and-White Adventures" : {"desc": "Read manga 10 times in total.", "reward": 300,  "goal": 10, "type": "one-time", "counter": "manga_read"},
@@ -30,6 +31,9 @@ ACHIEVEMENTS = {
     "🐀 Get Ratatouilled" : {"desc" : "Cook 10 ratatouilles in total.", "reward": 500, "goal": 10, "type": "one-time", "counter": "ratatouilles_cooked"},
     "🍜 Dinner's Served" : {"desc" : "Cook 20 meals in total.", "reward": 500, "goal": 20, "type": "one-time", "counter": "meals_cooked"},
     "⚙️ Craftwork Symphony" : {"desc" : "Craft 20 items in total.", "reward": 500, "goal": 20, "type": "one-time", "counter": "items_crafted"},
+    "💍 Taste of Luxury" : {"desc" : "Craft 5 jevelry items.", "reward": 1000, "goal": 1, "type": "one-time", "counter": "diamond_ring_owned"},
+    "🖼️ Artistic Touch" : {"desc" : "Draw 5 paintings.", "reward": 1000, "goal": 5, "type": "one-time", "counter": "paintings_crafted"},
+    "✨ Master Crafter" : {"desc" : "Craft 50 items in total.", "reward": 1000, "goal": 50, "type": "one-time", "counter": "items_crafted"},
     
 }
 

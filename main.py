@@ -36,6 +36,7 @@ class Monica(commands.Bot):
         achievements     TEXT    NOT NULL,
         bought_at        TEXT    NOT NULL,
         cooked_at        TEXT    NOT NULL,
+        paintings        TEXT    NOT NULL,
         mining_cooldown  REAL    NOT NULL,
         hunger           INTEGER NOT NULL,
         perception       REAL    NOT NULL,
@@ -47,6 +48,14 @@ class Monica(commands.Bot):
 """)
         await self.db.execute("""
     CREATE TABLE IF NOT EXISTS inventory (
+        user_id INTEGER NOT NULL,
+        item    TEXT    NOT NULL,
+        amount  INTEGER NOT NULL DEFAULT 1,
+        PRIMARY KEY (user_id, item)
+    )
+""")
+        await self.db.execute("""
+    CREATE TABLE IF NOT EXISTS collection (
         user_id INTEGER NOT NULL,
         item    TEXT    NOT NULL,
         amount  INTEGER NOT NULL DEFAULT 1,
@@ -76,6 +85,8 @@ class Monica(commands.Bot):
         await self.load_extension("cogs.money.gamble")
         await self.load_extension("cogs.inventory.craft.cook")
         await self.load_extension("cogs.inventory.craft.craft")
+        await self.load_extension("cogs.inventory.craft.show_recipes")
+        await self.load_extension("cogs.inventory.use.draw")
         self.tree.copy_global_to(guild=DEV_GUILD)
         await self.tree.sync(guild=DEV_GUILD)
 

@@ -53,6 +53,7 @@ class Craft(commands.Cog):
             player.add_item(item_name, 1)
             record(player, "items_crafted", 1)  # Record the achievement for crafting an item
             await player.save(self.bot.db)
+            await announce_achievements(interaction, player)
 
 
 async def setup(bot: commands.Bot):

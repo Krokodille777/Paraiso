@@ -121,6 +121,7 @@ class Work(commands.Cog):
         shown = player.get_energy()
         player.set_energy(100)
         player.set_dexterity(min(10, player.get_dexterity() + 50))
+        record(player, "sleeps", 1)
         await player.save(self.bot.db)
 
         # Sleep animation: edit the same message instead of sending 20 new ones
@@ -131,6 +132,7 @@ class Work(commands.Cog):
             shown = min(100, shown + 10)
             await message.edit(content=f"Zzzzz... Energy: {shown}/100")
         await message.edit(content="You woke up fully rested! Energy: 100/100")
+        await announce_achievements(interaction, player)
 
 
 async def setup(bot: commands.Bot):

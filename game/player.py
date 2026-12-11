@@ -14,15 +14,15 @@ class WorkState(enum.Enum):
 # Written once here and used by create/save, so the field list isn't copied three times.
 STAT_COLUMNS = [
     "money", "health", "energy", "happiness", "work_state", "last_work_time", "statistics", "achievements",
-    "bought_at", "cooked_at", "mining_cooldown", "hunger", "perception", "endurance", "intelligence", "dexterity", "luck",
+    "bought_at", "cooked_at", "paintings", "mining_cooldown", "hunger", "perception", "endurance", "intelligence", "dexterity", "luck",
 ]
 
 
 class Player:
     # TODO: replace the default values with the starting values from Py-City Remake
     def __init__(self, user_id, username, money=100, health=100, energy=100, happiness=50,
-                 work_state=WorkState.READY, last_work_time=0, statistics=None, achievements=None, mining_cooldown=0, bought_at=0,  cooked_at=0, hunger=0,
-                 perception=0, endurance=0, intelligence=0, dexterity=0, luck=0, inventory=None):
+                 work_state=WorkState.READY, last_work_time=0, statistics=None, achievements=None, mining_cooldown=0, bought_at=0,  cooked_at=0, paintings=None, hunger=0,
+                 perception=0, endurance=0, intelligence=0, dexterity=0, luck=0, inventory=None, collection=None):
         self.user_id = user_id
         self.username = username
         self.money = money
@@ -44,6 +44,8 @@ class Player:
             self.cooked_at = json.loads(cooked_at)
         else:
             self.cooked_at = cooked_at or {}
+        # [{"name": "Sunset", "author": "Yarik", "colors": [...], "pattern": [[...]], "created_at": ...}, ...]
+        self.paintings = json.loads(paintings) if isinstance(paintings, str) else (paintings or [])
         self.mining_cooldown = mining_cooldown
         self.hunger = hunger
         self.perception = perception
@@ -52,14 +54,14 @@ class Player:
         self.dexterity = dexterity
         self.luck = luck
         self.inventory = inventory if inventory is not None else {}   # {"apple": 3, ...}
-
+        self.collection = collection if collection is not None else {}   # {"picture": 1, ...}
     def _values(self):
         values = []
         for column in STAT_COLUMNS:
             value = getattr(self, column)
             if isinstance(value, enum.Enum):
                 value = (value.value)
-            elif isinstance(value, dict):
+            elif isinstance(value, (dict, list)):    # dicts AND lists (paintings) are saved as JSON text
                 value = json.dumps(value)
             values.append(value)
         return values
@@ -78,6 +80,14 @@ class Player:
             if not self.bought_at[item]:
                 del self.bought_at[item]
 
+    def add_to_collection(self, item: str, amount: int = 1):
+        self.collection[item] = self.collection.get(item, 0) + amount
+
+    def remove_from_collection(self, item: str, amount: int = 1):
+        self.collection[item] -= amount
+        if self.collection[item] <= 0:
+            del self.collection[item]
+
     def spend_money(self, amount):
         self.money -= amount
         record(self, "money_spent", amount)
@@ -94,7 +104,9 @@ class Player:
             return None
         async with db.execute("SELECT item, amount FROM inventory WHERE user_id = ?", (user_id,)) as cur:
             inventory = {r["item"]: r["amount"] for r in await cur.fetchall()}
-        return cls(**dict(row), inventory=inventory)
+        async with db.execute("SELECT item, amount FROM collection WHERE user_id = ?", (user_id,)) as cur:
+            collection = {r["item"]: r["amount"] for r in await cur.fetchall()}
+        return cls(**dict(row), inventory=inventory, collection=collection)
 
     async def create(self, db):
         columns = ", ".join(["user_id", "username", *STAT_COLUMNS])
@@ -111,6 +123,12 @@ class Player:
         await db.executemany(
             "INSERT INTO inventory (user_id, item, amount) VALUES (?, ?, ?)",
             [(self.user_id, item, amount) for item, amount in self.inventory.items() if amount > 0],
+        )
+        # Collection: delete the old rows and write the current ones
+        await db.execute("DELETE FROM collection WHERE user_id = ?", (self.user_id,))
+        await db.executemany(
+            "INSERT INTO collection (user_id, item, amount) VALUES (?, ?, ?)",
+            [(self.user_id, item, amount) for item, amount in self.collection.items() if amount > 0],
         )
         await db.commit()
 
@@ -188,7 +206,11 @@ class Player:
         return self.dexterity
     def set_dexterity(self, dexterity):
         self.dexterity = dexterity
-   
+    def get_collection(self):
+        return self.collection
+    def set_collection(self, collection):
+        self.collection = collection
+
 
     # ...keep the rest of yours as they are...
 
