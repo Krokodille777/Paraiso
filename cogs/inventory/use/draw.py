@@ -12,6 +12,7 @@ from cogs.announce import announce_achievements
 from game.achievements import record
 from game.painting import MAX_COLORS, colors_dict, dye_of, generate_painting, new_painting
 from game.player import Player
+from cogs.inventory.collection import PlayerCollection
 
 
 class ColorButton(discord.ui.Button):
@@ -113,6 +114,7 @@ class NameModal(discord.ui.Modal, title="Name your painting"):
         await interaction.followup.send(f"🖼️ **{name}** by {player.username}\n{generate_painting(painting['pattern'])}")
         await announce_achievements(interaction, player)
 
+   
 
 class Draw(commands.Cog):
     """ Drawing command for the bot. """
@@ -130,7 +132,28 @@ class Draw(commands.Cog):
             await interaction.response.send_message("You need an easel in your inventory to draw. Please acquire one before drawing.", ephemeral=True)
             return
         view = DrawView(player.inventory)
+        player.add_to_collection("pictures", 1)  # Add a picture to the collection when drawing
+        await player.save(self.bot.db)
         await interaction.response.send_message(view.status(), view=view, ephemeral=True)
+    @app_commands.command(name="painting", description="Look at one of your paintings")
+    async def painting(self, interaction: discord.Interaction, name: str):
+        player = await Player.load(self.bot.db, interaction.user.id)
+        if player is None:
+            await interaction.response.send_message("You don't have a profile yet. Use /newuser to create one.", ephemeral=True)
+            return
+        found = next((p for p in player.paintings if p["name"].lower() == name.lower()), None)
+        if found is None:
+            await interaction.response.send_message(f"You don't have a painting called '{name}'.", ephemeral=True)
+            return
+        await interaction.response.send_message(f"🖼️ **{found['name']}** by {found['author']}\n{generate_painting(found['pattern'])}")
+
+    @painting.autocomplete("name")
+    async def painting_names(self, interaction: discord.Interaction, current: str):
+        player = await Player.load(self.bot.db, interaction.user.id)
+        if player is None:
+            return []
+        return [app_commands.Choice(name=p["name"], value=p["name"])
+                for p in player.paintings if current.lower() in p["name"].lower()][:25]
 
 
 async def setup(bot: commands.Bot):

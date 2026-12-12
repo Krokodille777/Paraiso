@@ -71,6 +71,7 @@ class Monica(commands.Bot):
         await self.load_extension("cogs.user.user")
         await self.load_extension("cogs.money.balance")
         await self.load_extension("cogs.inventory.inventory")
+        await self.load_extension("cogs.inventory.collection")
         await self.load_extension("cogs.inventory.catalog")
         await self.load_extension("cogs.inventory.use.eat")
         await self.load_extension("cogs.inventory.use.trash")

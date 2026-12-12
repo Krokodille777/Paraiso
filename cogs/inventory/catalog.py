@@ -15,6 +15,7 @@ available ={
     "tomato" : {"price" : 2, "type": "food", "health": 5, "energy": 10, "shelf_life": 150, "hunger": -2},
     "kiwi" : {"price" : 3, "type": "food", "health": 7, "energy": 12, "shelf_life": 120, "hunger": -3},
     "lemon" : {"price" : 2, "type": "food", "health": 5, "energy": 10, "shelf_life": 100, "hunger": -2},
+    "lime" : {"price" : 2, "type": "food", "health": 5, "energy": 10, "shelf_life": 100, "hunger": -2},
     "carrot" : {"price" : 2, "type": "food", "health": 5, "energy": 10, "shelf_life": 225, "hunger": -2},
     "cabbage" : {"price" : 2, "type": "food", "health": 5, "energy": 10, "shelf_life": 250, "hunger": -2},
     "corn" : {"price" : 3, "type": "food", "health": 7, "energy": 12, "shelf_life": 200, "hunger": -3},
@@ -43,6 +44,8 @@ available ={
     "paprika" : {"price" : 2, "type": "food", "health": 5, "energy": 10, "shelf_life": 1000, "hunger": -2},
     "wasabi" : {"price" : 5, "type": "food", "health": 0, "energy": 5, "shelf_life": 1000, "hunger": -1},
     "tea_leaves" : {"price" : 3, "type": "food", "health": 5, "energy": 10, "shelf_life": 1000, "hunger": -2},
+    "mint" : {"price" : 2, "type": "food", "health": 5, "energy": 10, "shelf_life": 1000, "hunger": -2},
+    "sunflower_seeds" : {"price" : 3, "type": "food", "health": 7, "energy": 12, "shelf_life": 1000, "hunger": -3},
     "soybeans" : {"price" : 3, "type": "food", "health": 7, "energy": 12, "shelf_life": 1000, "hunger": -3},
     
 
