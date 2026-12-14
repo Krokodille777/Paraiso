@@ -113,7 +113,7 @@ class Player:
         marks = ", ".join("?" * (len(STAT_COLUMNS) + 2))
         await db.execute(f"INSERT INTO users ({columns}) VALUES ({marks})",
                          (self.user_id, self.username, *self._values()))
-        await db.commit()
+        await self.save(db)   # also writes the inventory and collection (e.g. reward items from A New Legend)  # also writes the inventory and collection (e.g. reward items from A New Legend)
 
     async def save(self, db):
         sets = ", ".join(f"{c} = ?" for c in STAT_COLUMNS)
@@ -182,7 +182,9 @@ class Player:
     def set_just_unlocked(self, just_unlocked):
         self.just_unlocked = just_unlocked
     def get_hunger(self):
+        record(self, "hunger_maxed", 100)  # ensure the counter exists
         return self.hunger
+
     def set_hunger(self, hunger):
         self.hunger = hunger
     def get_luck(self):

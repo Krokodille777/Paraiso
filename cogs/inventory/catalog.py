@@ -51,7 +51,7 @@ available ={
 
 
     #drinks 
-    "coffee" : {"price" : 8, "type": "drink", "health": 0, "energy": 20, "shelf_life": 600, "hunger": -1},
+    "coffee" : {"price" : 8, "type": "drink", "health": 0, "energy": 20, "shelf_life": 3000, "hunger": -1},
     "wine" : {"price" : 10, "type": "drink", "health": -5, "energy": 5, "shelf_life": 3600, "hunger": 0},
     "beer" : {"price" : 12, "type": "drink", "health": -10, "energy": 10, "shelf_life": 3600, "hunger": 0},
     "whisky" : {"price" : 20, "type": "drink", "health": -15, "energy": 15, "shelf_life": 3600, "hunger": 0},

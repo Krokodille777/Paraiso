@@ -55,7 +55,8 @@ class Eat(commands.Cog):
             player.set_energy(min(100, player.get_energy() + item["energy"]))
             player.set_hunger(max(0, player.get_hunger() + item["hunger"]))
             await interaction.response.send_message(f"You ate {quantity} {item_name}. Health increased by {item['health']}, energy increased by {item['energy']}, hunger decreased by {item['hunger']}.")
-
+        if item_name.removeprefix("expired_") == "coffee":
+            record(player, "coffee_drinks_consumed")   # ☕ All Starts With Coffee
         if item_name.removeprefix("expired_") in ALCOHOL_DRINKS:
             record(player, "alcoholic_drinks_consumed")   # 🍻 Drunken Party
         await player.save(self.bot.db)
